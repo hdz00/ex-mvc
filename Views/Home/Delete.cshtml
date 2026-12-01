@@ -1,0 +1,45 @@
+@model teste.Models.Servico
+
+@{
+    ViewData["Title"] = "Apagar Serviço";
+}
+
+<main class="container mt-5">
+
+    <h1>Apagar Serviço</h1>
+
+    <p>Tem a certeza de que pretende apagar este serviço?</p>
+
+    <div class="card p-3">
+
+        <h3>@Model.Nome</h3>
+
+        <p>@Model.Descricao</p>
+
+        <p>
+            <strong>Preço:</strong>
+            @Model.Preco.ToString("C")
+        </p>
+
+        <p>
+            <strong>ID:</strong>
+            @Model.Id
+        </p>
+
+    </div>
+
+    <form asp-action="DeleteConfirmed" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <button type="submit" class="btn btn-danger">
+            Confirmar eliminação
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</main>

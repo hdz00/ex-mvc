@@ -1,7 +1,7 @@
 ﻿@model teste.Models.HomeViewModel
 
 @{
-    ViewData["Title"]="Home";
+    ViewData["Title"] = "Home";
 }
 
 <main class="container text-center mt-5">
@@ -39,7 +39,7 @@
 
     <h2 class="mt-4">Pesquisar serviços</h2>
 
-    <form method="get" class="mb-4">
+    <form method="get" asp-action="Index" class="mb-4">
 
         <input
             type="text"
@@ -63,11 +63,17 @@
 
     <hr />
 
-    <h2 class="mt-4">serviços</h2>
+    <h2 class="mt-4">Serviços</h2>
+
+    <a asp-controller="Home"
+       asp-action="Create"
+       class="btn btn-success mb-4">
+        Criar serviço
+    </a>
 
     <div class="row mt-3">
 
-        @if (Model.Servicos.Count > 0)
+        @if (Model.Servicos.Count>0)
         {
             @foreach (var servico in Model.Servicos)
             {
@@ -80,9 +86,30 @@
                         <p>@servico.Descricao</p>
 
                         <p>
-                            <strong>preço</strong>
+                            <strong>Preço:</strong>
                             @servico.Preco.ToString("C")
                         </p>
+
+                        <p>
+                            <strong>ID:</strong>
+                            @servico.Id
+                        </p>
+
+                        <div class="d-flex justify-content-center gap-2">
+
+                            <a asp-action="Edit"
+                               asp-route-id="@servico.Id"
+                               class="btn btn-warning">
+                                Editar
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@servico.Id"
+                               class="btn btn-danger">
+                                Apagar
+                            </a>
+
+                        </div>
 
                     </div>
 
