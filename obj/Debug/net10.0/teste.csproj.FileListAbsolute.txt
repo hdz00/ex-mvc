@@ -95,4 +95,4 @@ C:\Users\pedro\Documents\codigos\front\teste-mvc\teste\obj\Debug\net10.0\teste.g
 C:\Users\pedro\Documents\codigos\front\teste-mvc\teste\obj\Debug\net10.0\ref\teste.dll
 C:\Users\pedro\Documents\codigos\front\teste-mvc\teste\obj\Debug\net10.0\compressed\wkn3lo7afl-{0}-jmkqtk3he8-jmkqtk3he8.gz
 C:\Users\pedro\Documents\codigos\front\teste-mvc\teste\obj\Debug\net10.0\teste.sourcelink.json
-C:\Users\pedro\Documents\codigos\front\teste-mvc\teste\obj\Debug\net10.0\compressed\q5wpe3719o-{0}-uxtpo0v1ne-uxtpo0v1ne.gz
+C:\Users\pedro\Documents\codigos\front\teste-mvc\teste\obj\Debug\net10.0\compressed\q5wpe3719o-{0}-u9chk8d9su-u9chk8d9su.gz

@@ -1,62 +1,18 @@
 using Microsoft.AspNetCore.Mvc;
 using teste.Models;
+using teste.Data;
 
 namespace teste.Controllers
 {
     public class HomeController:Controller
     {
-        private static List<Servico> servicos=new List<Servico>
-        {
-            new Servico
-            {
-                Id=1,
-                Nome="xxx",
-                Descricao="Lorem ipsum dolor sit amet consectetur adipiscing elit.",
-                Preco=500
-            },
-
-            new Servico
-            {
-                Id=2,
-                Nome="yyy",
-                Descricao="Lorem ipsum dolor sit amet consectetur adipiscing elit.",
-                Preco=200
-            },
-
-            new Servico
-            {
-                Id=3,
-                Nome="zzz",
-                Descricao="Lorem ipsum dolor sit amet consectetur adipiscing elit.",
-                Preco=150
-            },
-
-            new Servico
-            {
-                Id=4,
-                Nome="aaa",
-                Descricao="Lorem ipsum dolor sit amet consectetur adipiscing elit.",
-                Preco=100
-            },
-
-            new Servico
-            {
-                Id=5,
-                Nome="bbb",
-                Descricao="Lorem ipsum dolor sit amet consectetur adipiscing elit.",
-                Preco=50
-            }
-        };
-
-        private static int proximoId=6;
-
         public IActionResult Index(string? termo)
         {
             List<Servico> servicosFiltrados=new List<Servico>();
 
             if (!string.IsNullOrWhiteSpace(termo))
             {
-                foreach (var servico in servicos)
+                foreach (var servico in ServicosData.Servicos)
                 {
                     if (servico.Nome.Contains(termo, StringComparison.OrdinalIgnoreCase)||servico.Descricao.Contains(termo, StringComparison.OrdinalIgnoreCase))
                     {
@@ -66,7 +22,7 @@ namespace teste.Controllers
             }
             else
             {
-                servicosFiltrados=servicos;
+                servicosFiltrados=ServicosData.Servicos;
             }
 
             Promocao promocao=new Promocao
@@ -101,9 +57,9 @@ namespace teste.Controllers
                 return View(servico);
             }
 
-            servico.Id=proximoId++;
+            servico.Id=ServicosData.ProximoId++;
 
-            servicos.Add(servico);
+            ServicosData.Servicos.Add(servico);
 
             return RedirectToAction("Index");
         }
@@ -111,7 +67,7 @@ namespace teste.Controllers
         [HttpGet]
         public IActionResult Edit(int id)
         {
-            Servico? servico=servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servico=ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
 
             if (servico==null)
             {
@@ -135,7 +91,7 @@ namespace teste.Controllers
                 return View(servico);
             }
 
-            Servico? servicoExistente=servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servicoExistente=ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
 
             if (servicoExistente==null)
             {
@@ -152,7 +108,7 @@ namespace teste.Controllers
         [HttpGet]
         public IActionResult Delete(int id)
         {
-            Servico? servico=servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servico = ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
 
             if (servico==null)
             {
@@ -166,14 +122,14 @@ namespace teste.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult DeleteConfirmed(int id)
         {
-            Servico? servico=servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servico=ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
 
             if (servico==null)
             {
                 return NotFound();
             }
 
-            servicos.Remove(servico);
+            ServicosData.Servicos.Remove(servico);
 
             return RedirectToAction("Index");
         }

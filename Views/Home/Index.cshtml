@@ -6,6 +6,36 @@
 
 <main class="container text-center mt-5">
 
+    <section class="card p-4 mb-4"
+             id="destaque"
+             data-ids="@string.Join(",", Model.Servicos.Select(s => s.Id))">
+
+        <h2>Serviço em destaque</h2>
+
+        <h3 id="destaqueNome">A carregar...</h3>
+
+        <p id="destaqueDescricao"></p>
+
+        <p>
+            <strong>Preço:</strong>
+            <span id="destaquePreco"></span>
+        </p>
+
+        <p>
+            <strong>ID:</strong>
+            <span id="destaqueId"></span>
+        </p>
+
+        <button type="button"
+                id="botaoDestaque"
+                class="btn btn-primary">
+            Outro serviço
+        </button>
+
+    </section>
+
+    <hr />
+
     <h1>Bem-vindo</h1>
 
     <p class="lead">
@@ -73,7 +103,7 @@
 
     <div class="row mt-3">
 
-        @if (Model.Servicos.Count>0)
+        @if (Model.Servicos.Count > 0)
         {
             @foreach (var servico in Model.Servicos)
             {
