@@ -1,28 +1,31 @@
 using Microsoft.AspNetCore.Mvc;
 using teste.Models;
 using teste.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace teste.Controllers
 {
     public class HomeController:Controller
     {
-        public IActionResult Index(string? termo)
+        private readonly AppDbContext _db;
+
+        public HomeController(AppDbContext db)
         {
-            List<Servico> servicosFiltrados=new List<Servico>();
+            _db=db;
+        }
+
+        public async Task<IActionResult> Index(string? termo)
+        {
+            List<Servico> servicosFiltrados;
 
             if (!string.IsNullOrWhiteSpace(termo))
             {
-                foreach (var servico in ServicosData.Servicos)
-                {
-                    if (servico.Nome.Contains(termo, StringComparison.OrdinalIgnoreCase)||servico.Descricao.Contains(termo, StringComparison.OrdinalIgnoreCase))
-                    {
-                        servicosFiltrados.Add(servico);
-                    }
-                }
+                servicosFiltrados=await _db.Servicos.Where(s=>s.Nome.Contains(termo)||s.Descricao.Contains(termo))
+                    .ToListAsync();
             }
             else
             {
-                servicosFiltrados=ServicosData.Servicos;
+                servicosFiltrados=await _db.Servicos.ToListAsync();
             }
 
             Promocao promocao=new Promocao
@@ -50,24 +53,24 @@ namespace teste.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Servico servico)
+        public async Task<IActionResult> Create(Servico servico)
         {
             if (!ModelState.IsValid)
             {
                 return View(servico);
             }
 
-            servico.Id=ServicosData.ProximoId++;
+            _db.Servicos.Add(servico);
 
-            ServicosData.Servicos.Add(servico);
+            await _db.SaveChangesAsync();
 
             return RedirectToAction("Index");
         }
 
         [HttpGet]
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            Servico? servico=ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servico=await _db.Servicos.FindAsync(id);
 
             if (servico==null)
             {
@@ -79,7 +82,7 @@ namespace teste.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, Servico servico)
+        public async Task<IActionResult> Edit(int id, Servico servico)
         {
             if (id!=servico.Id)
             {
@@ -91,7 +94,7 @@ namespace teste.Controllers
                 return View(servico);
             }
 
-            Servico? servicoExistente=ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servicoExistente=await _db.Servicos.FindAsync(id);
 
             if (servicoExistente==null)
             {
@@ -102,13 +105,15 @@ namespace teste.Controllers
             servicoExistente.Descricao=servico.Descricao;
             servicoExistente.Preco=servico.Preco;
 
+            await _db.SaveChangesAsync();
+
             return RedirectToAction("Index");
         }
 
         [HttpGet]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            Servico? servico = ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servico=await _db.Servicos.FindAsync(id);
 
             if (servico==null)
             {
@@ -120,16 +125,18 @@ namespace teste.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            Servico? servico=ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servico=await _db.Servicos.FindAsync(id);
 
             if (servico==null)
             {
                 return NotFound();
             }
 
-            ServicosData.Servicos.Remove(servico);
+            _db.Servicos.Remove(servico);
+
+            await _db.SaveChangesAsync();
 
             return RedirectToAction("Index");
         }

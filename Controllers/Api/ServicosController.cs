@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using teste.Models;
 using teste.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace teste.Controllers.Api
 {
@@ -8,16 +9,25 @@ namespace teste.Controllers.Api
     [Route("api/[controller]")]
     public class ServicosController:ControllerBase
     {
-        [HttpGet]
-        public IActionResult Get()
+        private readonly AppDbContext _db;
+
+        public ServicosController(AppDbContext db)
         {
-            return Ok(ServicosData.Servicos);
+            _db=db;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Get()
+        {
+            var servicos=await _db.Servicos.ToListAsync();
+
+            return Ok(servicos);
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            Servico? servico=ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servico=await _db.Servicos.FindAsync(id);
 
             if (servico==null)
             {
@@ -28,31 +38,30 @@ namespace teste.Controllers.Api
         }
 
         [HttpPost]
-        public IActionResult Post(Servico servico)
+        public async Task<IActionResult> Post(Servico servico)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            servico.Id=ServicosData.ProximoId++;
+            _db.Servicos.Add(servico);
 
-            ServicosData.Servicos.Add(servico);
+            await _db.SaveChangesAsync();
 
-            return CreatedAtAction
-            (
+            return CreatedAtAction(
                 nameof(GetById),
-                new {id=servico.Id},
+                new { id=servico.Id },
                 servico
             );
         }
 
         [HttpPut("{id}")]
-        public IActionResult Put(int id, Servico servico)
+        public async Task<IActionResult> Put(int id, Servico servico)
         {
             if (id!=servico.Id)
             {
-                return BadRequest("o ID do URL não corresponde ao ID do serviço");
+                return BadRequest("O ID do URL não corresponde ao ID do serviço");
             }
 
             if (!ModelState.IsValid)
@@ -60,7 +69,7 @@ namespace teste.Controllers.Api
                 return BadRequest(ModelState);
             }
 
-            Servico? servicoExistente=ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servicoExistente=await _db.Servicos.FindAsync(id);
 
             if (servicoExistente==null)
             {
@@ -71,20 +80,24 @@ namespace teste.Controllers.Api
             servicoExistente.Descricao=servico.Descricao;
             servicoExistente.Preco=servico.Preco;
 
+            await _db.SaveChangesAsync();
+
             return NoContent();
         }
 
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            Servico? servico=ServicosData.Servicos.FirstOrDefault(s=>s.Id==id);
+            Servico? servico=await _db.Servicos.FindAsync(id);
 
             if (servico==null)
             {
                 return NotFound();
             }
 
-            ServicosData.Servicos.Remove(servico);
+            _db.Servicos.Remove(servico);
+
+            await _db.SaveChangesAsync();
 
             return NoContent();
         }
